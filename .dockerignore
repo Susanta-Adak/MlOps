@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!src/
+!src/mlops_yolo/
+!src/mlops_yolo/*.py

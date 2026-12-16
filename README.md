@@ -8,6 +8,9 @@ An end-to-end machine learning project for building, training, evaluating, packa
 - [x] Run a pretrained YOLO model
 - [x] Build a FastAPI inference service
 - [x] Write unit and integration tests
+- [x] Package the inference API with a Dockerfile
+- [x] Configure Docker Compose
+- [x] Test inference over HTTP in the container
 
 ## Overview
 
@@ -162,16 +165,26 @@ python -m pytest -q
 
 Run `python -m pytest tests/unit -q` for the detector and CLI checks or `python -m pytest tests/integration -q` for the API checks. The real YOLO test uses the bundled bus image and downloads `yolo11n.pt` if missing. To skip that download and run only mocked inference, use `python -m pytest -q -k 'not real_yolo'`.
 
-## Deployment
+## Run the API with Docker Compose
 
-Deployment instructions depend on the selected runtime and platform. Supported deployment options may include Docker, Kubernetes, AWS, Azure, GCP, or a local API server.
-
-Example Docker workflow once the application Dockerfile is available:
+Start Docker Desktop or Docker Engine and run these commands from the repository root. Docker installs the application in its own Python 3.12 environment. The first build needs internet access to fetch dependencies and the checksum-verified YOLO11 Nano weights.
 
 ```bash
-docker build -t mlops-project .
-docker run --rm -p 8000:8000 mlops-project
+docker compose up --build -d --wait
+docker compose ps
+docker compose exec -T api python - < tests/smoke_inference.py
 ```
+
+The container listens on port 8000. Docker maps it to port 8001 on your computer so you can run the local Python server alongside it. Once startup completes, open [Swagger UI](http://127.0.0.1:8001/docs) or run the following commands with a local image.
+
+```bash
+curl -fsS http://127.0.0.1:8001/health
+curl -fsS -F "file=@/path/to/image.jpg" http://127.0.0.1:8001/predict
+```
+
+The smoke test sends the bundled bus image to the running API and checks for a bus and people. It also checks rejection of an invalid upload. Use `docker compose logs -f api` to follow requests and `docker compose down` to remove the container and network. The image stays available locally.
+
+If port 8001 is busy, run `API_PORT=8002 docker compose up --build -d --wait` and open port 8002 instead. After editing the code, rerun the build and startup command.
 
 ## Monitoring
 

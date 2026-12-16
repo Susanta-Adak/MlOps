@@ -49,6 +49,8 @@ def test_empty_predictions_and_model_reuse(client, png):
     ({}, 422),
     ({"file": ("empty.png", b"", "image/png")}, 400),
     ({"file": ("fake.jpg", b"invalid", "image/jpeg")}, 400),
+    ({"file": ("broken.jpg", b"\xff\xd8\xff", "image/jpeg")}, 400),
+    ({"file": ("broken.png", b"\x89PNG\r\n\x1a\n", "image/png")}, 400),
 ])
 def test_bad_upload_skips_inference(client, files, status):
     http, load = client

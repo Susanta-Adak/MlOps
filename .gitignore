@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local YOLO weights and prediction outputs
+*.pt
+/runs/

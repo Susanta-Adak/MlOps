@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlops-yolo"
+version = "0.1.0"
+description = "YOLO object detection and inference service"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "ultralytics==8.4.240",
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.32,<1",
+    "python-multipart>=0.0.20,<1",
+    "pillow>=10",
+    "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "httpx2>=2,<3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

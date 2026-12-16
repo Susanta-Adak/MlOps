@@ -186,6 +186,12 @@ The smoke test sends the bundled bus image to the running API and checks for a b
 
 If port 8001 is busy, run `API_PORT=8002 docker compose up --build -d --wait` and open port 8002 instead. After editing the code, rerun the build and startup command.
 
+## Continuous integration
+
+[Inference CI](.github/workflows/ci.yml) runs on pushes to `dev` and `main` and on pull requests targeting either branch. See the repository's Actions tab for results.
+
+The workflow builds the CPU image once, mounts the tests read-only in a disposable container, and installs the test extras there. After pytest passes, it starts the original image, checks the published port, and runs the HTTP smoke test. It prints service logs on failure and removes the Compose resources after each run. It does not publish images or deploy the service.
+
 ## Monitoring
 
 Recommended production metrics include:
